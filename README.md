@@ -48,6 +48,8 @@ requirements.txt   Pinned versions
 
 ## Running it
 
+> **Not built yet.** `requirements.txt` ([#1](https://github.com/AMR-Playbook/kaduna-amr-python/issues/1)) and `src/run_all.py` ([#5](https://github.com/AMR-Playbook/kaduna-amr-python/issues/5)) are still open work, so the last two commands below fail until they are added. Remove this note when the commands run.
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
