@@ -1,7 +1,5 @@
-# Data never enters Git
-data/raw/*
-data/clean/*
-!data/**/.gitkeep
+# Data never enters Git. The seed workbook is downloaded into data/.
+data/
 *.xlsx
 *.csv
 *.parquet
@@ -15,3 +13,9 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+
+# Made by run_all.py. The charts and written results are kept so they can be read
+# on GitHub. The rest is rebuilt with one command.
+reports/*.pdf
+reports/*.json
+reports/RUN_INFO.txt
