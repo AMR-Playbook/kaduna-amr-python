@@ -1,0 +1,43 @@
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  workbook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Download the synthetic workbook
+        run: python src/get_data.py
+      - run: python -m pytest -q
+      - name: Rebuild everything
+        run: python src/run_all.py --out /tmp/reports
+
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: throwaway}   # a server that exists only for this run
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env: {PGHOST: localhost, PGUSER: postgres, PGPASSWORD: throwaway}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: AMR-Playbook/kaduna-amr-sql, path: sql-repo}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Build the database
+        run: createdb kaduna_amr && sql-repo/scripts/load.sh kaduna_amr --rebuild
+      - name: Python and SQL must agree
+        env:
+          AMR_DATABASE_URL: postgresql+psycopg2://postgres:throwaway@localhost:5432/kaduna_amr
+          AMR_SEED: sql-repo/seed/Kaduna_AMR_Clean_Handoff_v2.xlsx
+        run: python -m pytest -q && python src/run_all.py --out /tmp/reports
